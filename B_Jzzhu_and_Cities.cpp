@@ -45,56 +45,85 @@ static const auto fastio = []() {
 ==========================
 */
 
-const int N = 100005;
-
-vpll adj[N];
-
 void solve() {
   int n, m, k;
   cin >> n >> m >> k;
 
-  for (int i = 0; i < m; i++) {
-    ll u, v, w;
-    cin >> u >> v >> w;
+  vvpll adj(n + 1);
+  vpll trains;
 
+  for (int i = 0; i < m; i++) {
+    int u, v;
+    ll w;
+    cin >> u >> v >> w;
     adj[u].pb({v, w});
     adj[v].pb({u, w});
   }
 
-  vll dist(n + 1, LINF);
+  for (int i = 0; i < k; i++) {
+    int v;
+    ll w;
+    cin >> v >> w;
+    trains.pb({v, w});
+  }
 
+  vll dist(n + 1, LINF);
   dist[1] = 0;
 
-  vpll trains(k);
-
-  for (int i = 0; i < k; i++) cin >> trains[i].first >> trains[i].second;
-
-  // Initially dist contains shortest path using train
-  for (auto [s, y] : trains) dist[s] = min(dist[s], y);
-
   priority_queue<pll, vpll, greater<pll>> pq;
+  pq.push({0, 1});  // dist, node
 
-  pq.push({0, 1});
-
-  for (auto [s, y] : trains) {
-    if (dist[s] == y) {
-      pq.push({y, s});
+  // Via trains
+  for (auto [v, w] : trains) {
+    if (w < dist[v]) {
+      dist[v] = w;
+      pq.push({dist[v], v});
     }
-  }
+  }                  
 
   while (!pq.empty()) {
     auto [d, u] = pq.top();
     pq.pop();
 
+    // Remove stale entry
     if (d != dist[u]) continue;
 
     for (auto [v, w] : adj[u]) {
-      if (dist[v] > d + w) {
+      if (d + w < dist[v]) {
         dist[v] = d + w;
         pq.push({dist[v], v});
       }
     }
   }
+
+  vb hasRoad(n + 1, false);
+
+  // Vertex that are reachable by roads and have shortest paths
+  for (int u = 1; u <= n; u++) {
+    for (auto [v, w] : adj[u]) {
+      if (dist[u] + w == dist[v]) {
+        hasRoad[v] = true;
+      }
+    }
+  }
+
+  ll ans = 0;
+  vb kept(n + 1, false);
+
+  // We dont need a train route 
+  // If 
+  // Train takes longer than shortest dist 
+  // City can be vis thru shortest path road
+  // Another train to same city has already been retained
+  for (auto [v, w] : trains) {
+    if (w > dist[v] || hasRoad[v] || kept[v]) {
+      ans++;
+    } else {
+      kept[v] = true;
+    }
+  }
+
+  cout << ans << endl;
 }
 
 int main() {
