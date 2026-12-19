@@ -40,10 +40,67 @@ static const auto fastio = []() {
 /*
 ==========================
 
+ops = s to all zeros
+opt = t to all zeros
 
+rev(opt) i.e all zeros to t gives us our ans
 
 ==========================
 */
+
+vpll reduce(string& s) {
+  int n = s.size();
+
+  vpll moves;
+
+  // idx such that 2 consecutive chars are same
+  int p = -1;
+  for (int i = 0; i < n - 1; i++) {
+    if (s[i] == s[i + 1]) {
+      p = i;
+      break;
+    }
+  }
+
+  // no 2 consecutive chars are same
+  // implies string is alternating, 010.. or 101...
+  if (p == -1) {
+    moves.pb({0, 2});
+    s[0] ^= 1;
+    s[1] ^= 1;
+    p = 2;
+  }
+
+  // Since n >= 4
+  char value = s[p + 1];
+  int l = p;
+  int r = p + 1;
+
+  // We maintain [l, r] such that all pos in it have same value
+  while (r + 1 < n) {
+    if (s[r + 1] != value) {
+      moves.pb({l, r});
+    }
+
+    r++;
+    value = s[r];
+  }
+
+  while (l > 0) {
+    if (s[l - 1] != value) {
+      moves.pb({l, r});
+    }
+
+    l--;
+    value = s[l];
+  }
+
+  if (value == '1') {
+    moves.pb({0, n - 1});
+  }
+
+  return moves;
+}
 
 void solve() {
   int n;
@@ -52,7 +109,22 @@ void solve() {
   string s, t;
   cin >> s >> t;
 
-  
+  if (s == t) {
+    cout << 0 << endl;
+    return;
+  }
+
+  auto ops = reduce(s);
+  auto opt = reduce(t);
+
+  reverse(all(opt));
+
+  int moves = ops.size() + opt.size();
+
+  cout << moves << endl;
+
+  for (auto [x, y] : ops) cout << ++x << " " << ++y << endl;
+  for (auto [x, y] : opt) cout << ++x << " " << ++y << endl;
 }
 
 int main() {
