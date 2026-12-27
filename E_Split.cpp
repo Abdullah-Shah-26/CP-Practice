@@ -46,13 +46,44 @@ static const auto fastio = []() {
 */
 
 void solve() {
-  ll n, k;
+  int n, k;
   cin >> n >> k;
 
-  vll a(n);
-  rv(a);
+  vi a(n);
 
-  
+  map<int, int> freq;
+
+  for (int i = 0; i < n; i++) {
+    cin >> a[i];
+    freq[a[i]]++;
+  }
+
+  for (auto& [x, cnt] : freq) {
+    if (cnt % k) {
+      cout << 0 << endl;
+      return;
+    } else {
+      cnt /= k;
+    }
+  }
+
+  ll ans = 0;
+  int l = 0;
+
+  map<int, int> cnt;
+
+  for (int r = 0; r < n; r++) {
+    cnt[a[r]]++;
+
+    while (cnt[a[r]] > freq[a[r]]) {
+      cnt[a[l]]--;
+      l++;
+    }
+
+    ans += (r - l + 1);
+  }
+
+  cout << ans << endl;
 }
 
 int main() {
